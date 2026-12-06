@@ -6,6 +6,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o SADAD-GitHub.zip -x ".github/*"
+      - name: Apply fixes
+        run: |
+          sed -i 's/AddSheet({ showAdd = false }) { vm.add(it) }/AddSheet({ showAdd = false }, { vm.add(it) })/' app/src/main/java/com/sadad/app/MainActivity.kt
+          sed -i 's/^import androidx.compose.foundation.layout.\*/&\nimport androidx.compose.foundation.background/' app/src/main/java/com/sadad/app/ui/screens/Screens.kt
+          sed -i 's/rememberSaveable { mutableIntStateOf(0) }/rememberSaveable { mutableStateOf(0) }/' app/src/main/java/com/sadad/app/ui/screens/Screens3.kt
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
@@ -13,3 +18,4 @@ jobs:
       - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with: { name: SADAD-debug-apk, path: app/build/outputs/apk/debug/*.apk }
+  
