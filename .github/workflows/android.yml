@@ -1,6 +1,15 @@
-git init
-git add .
-git commit -m "SADAD initial"
-git branch -M main
-git remote add origin https://github.com/USERNAME/sadad.git
-git push -u origin main
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o SADAD-GitHub.zip -x ".github/*"
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.9 }
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: { name: SADAD-debug-apk, path: app/build/outputs/apk/debug/*.apk }
